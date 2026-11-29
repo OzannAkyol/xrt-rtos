@@ -1,0 +1,23 @@
+# build output
+build/
+*.o
+*.d
+*.su
+*.cyclo
+*.elf
+*.hex
+*.bin
+*.map
+*.list
+
+# CubeIDE
+.settings/
+.cproject
+.project
+Debug/
+Release/
+
+# editors
+.vscode/
+.idea/
+*.swp
