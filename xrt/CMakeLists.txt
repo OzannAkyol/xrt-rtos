@@ -13,6 +13,7 @@ add_library(xrt STATIC
         src/xrt_system_calls.c
         src/xrt_mutex.c
         src/xrt_semaphore.c
+        src/xrt_queue.c
 )
 
 target_include_directories(xrt
