@@ -4,7 +4,7 @@ project(xrt LANGUAGES C)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
-set(XRT_PORT "host" CACHE STRING "Port to build: host, armv7m")
+set(XRT_PORT "armv7m" CACHE STRING "Port to build: host, armv7m")
 
 add_library(xrt STATIC
         src/xrt_kernel.c
