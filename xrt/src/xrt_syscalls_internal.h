@@ -23,6 +23,7 @@
 #include <stdint.h>
 
 #include "xrt_thread.h"
+#include "xrt_semaphore.h"
 #include "xrt_mutex.h"
 
 /**
@@ -32,6 +33,26 @@
  * @param running_thread Thread that raised the syscall.
  */
 void xrt_thread_delay_from_svc(uint32_t arg, TCB_t* running_thread);
+
+/**
+ * @brief Takes the semaphore, blocking the running thread when it is not
+ *        available.
+ *
+ * @param semaphore      Semaphore to take.
+ * @param running_thread Thread that raised the syscall.
+ */
+void xrt_semaphore_take_from_svc(xrt_semaphore_t* semaphore, TCB_t* running_thread);
+
+/**
+ * @brief Releases the semaphore, waking the highest priority waiter if there
+ *        is one.
+ *
+ * @param semaphore Semaphore to release.
+ *
+ * @note Takes no running thread: the priority comparison that decides whether
+ *       to switch is made by the kernel when it wakes the waiter.
+ */
+void xrt_semaphore_release_from_svc(xrt_semaphore_t* semaphore);
 
 /**
  * @brief Takes the mutex, or blocks the running thread and lifts the owner's

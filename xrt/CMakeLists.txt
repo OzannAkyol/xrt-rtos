@@ -12,6 +12,7 @@ add_library(xrt STATIC
         src/xrt_kernel.c
         src/xrt_system_calls.c
         src/xrt_mutex.c
+        src/xrt_semaphore.c
 )
 
 target_include_directories(xrt
