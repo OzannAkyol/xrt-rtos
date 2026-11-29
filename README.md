@@ -15,7 +15,8 @@ What is in it:
 - Fixed-priority preemptive scheduling, with a kernel-owned idle thread
 - `SVC` syscall dispatch, `PendSV` context switch, `SysTick` tick
 - `BASEPRI` critical sections with a configurable syscall priority threshold
-- Mutexes with transitive priority inheritance and stepped priority restore
+- Recursive mutexes with transitive priority inheritance and stepped priority
+  restore
 - Counting semaphores, with an ISR-safe release
 - A queue built on a pair of semaphores
 - Tick-based thread delay
@@ -72,9 +73,9 @@ both examples are.
 
 ## Limitations
 
-Mutexes are not recursive. No deadlock detection, no stack overflow detection,
-no software timer service, and no thread deletion, so a thread entry function
-must never return. The port needs a CMSIS device header rather than standing on
-CMSIS-Core alone. `xrt_config.h` is shared by every target in a build tree, so
-devices with different priority bit counts need a copy each. The host port can
-compile and link-check the kernel but cannot run threads. No test suite yet.
+No deadlock detection, no stack overflow detection, no software timer service,
+and no thread deletion, so a thread entry function must never return. The port
+needs a CMSIS device header rather than standing on CMSIS-Core alone.
+`xrt_config.h` is shared by every target in a build tree, so devices with
+different priority bit counts need a copy each. The host port can compile and
+link-check the kernel but cannot run threads. No test suite yet.
