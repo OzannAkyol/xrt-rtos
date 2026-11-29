@@ -9,6 +9,7 @@
 #include "xrt_syscalls_internal.h"
 #include "xrt_kernel.h"
 #include "xrt_kernel_internal.h"
+#include "xrt_mutex.h"
 #include "xrt_thread.h"
 
 void xrt_system_calls_dispatch(uint8_t svc_number, uintptr_t svc_arg){
@@ -17,16 +18,20 @@ void xrt_system_calls_dispatch(uint8_t svc_number, uintptr_t svc_arg){
     TCB_t* running_thread = xrt_kernel_running_list.head->data;
 
     switch((SystemCalls_t)svc_number){
+        case SYS_CALL_MUTEX_LOCK:
+            xrt_mutex_lock_from_svc((xrt_mutex_t*)svc_arg, running_thread);
+            break;
+
+        case SYS_CALL_MUTEX_UNLOCK:
+            xrt_mutex_unlock_from_svc((xrt_mutex_t*)svc_arg, running_thread);
+            break;
+
         case SYS_CALL_THREAD_YIELD:
-        {
         	xrt_port_request_context_switch();
-        }
             break;
 
         case SYS_CALL_OS_DELAY:
-        {
             xrt_thread_delay_from_svc(svc_arg, running_thread);
-        }
             break;
 
         default:
@@ -35,4 +40,3 @@ void xrt_system_calls_dispatch(uint8_t svc_number, uintptr_t svc_arg){
 
     xrt_kernel_exit_critical(old_prio);
 }
-
