@@ -24,6 +24,7 @@ bool xrt_mutex_init(xrt_mutex_t* mutex_obj){
 	}
 
 	mutex_obj -> mutex_owner = NULL;
+	mutex_obj -> ref_count = 0;
 
 	mutex_obj -> m_node.data = mutex_obj;
 	mutex_obj -> m_node.next = &mutex_obj-> m_node;
@@ -42,6 +43,7 @@ void xrt_mutex_unlock(xrt_mutex_t* mutex_obj){
 
 void xrt_mutex_lock_from_svc(xrt_mutex_t* mutex_ptr, TCB_t* running_thread){
 	if(mutex_ptr -> mutex_owner == running_thread){
+		mutex_ptr -> ref_count++;
 		return;
 	}
 
@@ -61,20 +63,22 @@ void xrt_mutex_unlock_from_svc(xrt_mutex_t* mutex_ptr, TCB_t* running_thread){
 		return;
 	}
 	else{
-		xrt_mutex_clear_owner(mutex_ptr);
+		if(--mutex_ptr -> ref_count == 0){
+			xrt_mutex_clear_owner(mutex_ptr);
 
-		if(running_thread -> current_priority > running_thread -> base_priority){
-			remove_boost_chain(running_thread);
-		}
+			if(running_thread -> current_priority > running_thread -> base_priority){
+				remove_boost_chain(running_thread);
+			}
 
-		if(mutex_ptr-> waiting_list.head != NULL){
-			TCB_t* removed_thread = mutex_ptr-> waiting_list.head -> data;
-			cdll_remove_known_node_from_list(&mutex_ptr-> waiting_list, removed_thread -> thread_node);
-			removed_thread -> mutex_blocked_on = NULL;
+			if(mutex_ptr-> waiting_list.head != NULL){
+				TCB_t* removed_thread = mutex_ptr-> waiting_list.head -> data;
+				cdll_remove_known_node_from_list(&mutex_ptr-> waiting_list, removed_thread -> thread_node);
+				removed_thread -> mutex_blocked_on = NULL;
 
-			xrt_mutex_set_owner(mutex_ptr, removed_thread);
+				xrt_mutex_set_owner(mutex_ptr, removed_thread);
 
-			xrt_kernel_wake_thread(removed_thread);
+				xrt_kernel_wake_thread(removed_thread);
+			}
 		}
 	}
 }
@@ -125,6 +129,7 @@ static void start_boost_chain(xrt_mutex_t* m, TCB_t* t){
 
 static void xrt_mutex_set_owner(xrt_mutex_t* mutex, TCB_t* thread){
 	mutex -> mutex_owner = thread;
+	mutex -> ref_count = 1;
 	cdll_insert_node_to_tail(&thread->mutex_held, &mutex->m_node);
 }
 

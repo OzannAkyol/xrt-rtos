@@ -27,6 +27,7 @@ typedef struct xrt_mutex_t{
     TCB_t*     mutex_owner;  /**< Thread currently holding the lock, NULL when free. */
     mutex_list waiting_list; /**< Blocked threads, highest priority first. */
     cdll_node m_node;		 /**< m_node holds the mutex itself.It is used when priority inheritance needed.*/
+    uint32_t ref_count;  /**< Number of times the owner has locked this mutex. */
 }xrt_mutex_t;
 
 /**
